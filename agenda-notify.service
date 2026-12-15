@@ -1,0 +1,15 @@
+[Unit]
+Description=Notificações do Google Agenda
+After=graphical-session.target network-online.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+# Ajuste o caminho se colocar o projeto em outro lugar (%h = sua pasta home)
+WorkingDirectory=%h/Documentos/X/pessoal/agenda-notify
+ExecStart=/usr/bin/node src/index.js
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=graphical-session.target

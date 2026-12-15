@@ -1,0 +1,24 @@
+{
+  "name": "agenda-notify",
+  "version": "1.0.0",
+  "description": "Notificações do Google Agenda no desktop Linux",
+  "main": "src/index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "login": "node src/login.js",
+    "test": "node --test"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@google-cloud/local-auth": "^3.0.1",
+    "dotenv": "^18.0.10",
+    "googleapis": "^191.0.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  }
+}
