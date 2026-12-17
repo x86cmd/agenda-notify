@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { google } from 'googleapis';
 import { carregarCliente } from './auth.js';
 import { normalizarEvento, eventosParaAvisar, limparAvisados } from './avisos.js';
@@ -13,10 +14,29 @@ const auth = await carregarCliente();
 const calendar = google.calendar({ version: 'v3', auth });
 const jaAvisados = new Set();
 
-function notificar({ titulo, corpo, urgente }) {
+const POPUP_QML = fileURLToPath(new URL('./popup.qml', import.meta.url));
+const popupsAbertos = new Set();
+
+function notificarNativo({ titulo, corpo, urgente }) {
   const args = ['-a', 'Google Agenda', '-i', 'x-office-calendar', '-u', urgente ? 'critical' : 'normal', titulo, corpo];
   execFile('notify-send', args, (err) => {
     if (err) console.error('Falha no notify-send:', err.message);
+  });
+}
+
+// Janela própria que fica até ser fechada; empilha abaixo das que já estão abertas.
+function notificar(aviso) {
+  let posicao = 0;
+  while (popupsAbertos.has(posicao)) posicao++;
+  popupsAbertos.add(posicao);
+
+  const args = [POPUP_QML, '--', aviso.titulo, aviso.corpo, aviso.urgente ? '1' : '0', String(posicao)];
+  execFile('qml6', args, { timeout: 0 }, (err) => {
+    popupsAbertos.delete(posicao);
+    if (err) {
+      console.error('Falha no popup, usando notify-send:', err.message);
+      notificarNativo(aviso);
+    }
   });
 }
 
